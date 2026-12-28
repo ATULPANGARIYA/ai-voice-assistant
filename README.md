@@ -1,129 +1,140 @@
 # VoxAI – AI Voice Assistant
 
-An AI-powered voice assistant built using React, FastAPI, and Google Gemini. VoxAI allows users to interact with AI through both text and voice, with support for English and Hindi.
+VoxAI is a full-stack, AI-powered voice assistant that allows users to interact with Google Gemini through text and voice in English and Hindi.
 
-## Project Overview
+## Live Demo
 
-VoxAI is a browser-based AI voice assistant that combines Google's Gemini AI with browser speech technologies to provide an interactive conversational experience.
-
-Users can type messages or speak through their microphone, receive AI-generated responses, and listen to those responses using text-to-speech.
+**Try VoxAI:** https://voxai-frontend-rho.vercel.app/
 
 ## Features
 
-- AI-powered conversations using Google Gemini.
-- Text-based chat interface.
-- Voice input using Speech-to-Text.
-- AI responses with Text-to-Speech.
-- English and Hindi language support.
-- Browser voice selection.
-- Adjustable speech speed.
-- Stop Speaking functionality.
-- Enable or disable voice replies.
-- Persistent chat history using browser localStorage.
-- Clear conversation functionality.
-- Responsive and user-friendly interface.
+- User Signup, Login and Logout
+- AI-powered conversations using Google Gemini
+- Text-based and voice-based interaction
+- Hindi and English language support
+- Speech-to-Text and Text-to-Speech
+- User-specific conversation history
+- Cloud-based chat storage using PostgreSQL
+- Create, rename, search and delete conversations
+- Persistent conversations across devices
+- Protected backend API endpoints
+- Responsive user interface
 
 ## Tech Stack
 
-**Frontend**
+### Frontend
 - React.js
 - Vite
 - JavaScript
 - CSS
 - Lucide React
+- Supabase JavaScript Client
 
-**Backend**
+### Backend
 - Python
 - FastAPI
 - Uvicorn
 - Google GenAI SDK
 
-**AI & Voice Technologies**
+### Database and Authentication
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Row Level Security (RLS)
+
+### AI and Voice
 - Google Gemini API
 - Web Speech API
 - Speech Recognition
 - Speech Synthesis
 
+### Deployment
+- Vercel – Frontend
+- Render – Backend
+
+## Architecture
+
+```text
+React + Vite Frontend
+        |
+        |---- Supabase Authentication
+        |
+        |---- Supabase PostgreSQL
+        |
+        |---- FastAPI Backend
+                    |
+                    |---- JWT Authentication
+                    |
+                    |---- Google Gemini API
+```
+
 ## Project Structure
 
 ```text
 ai-voice-assistant/
-│
-├── backend/
-│   ├── main.py
-│   ├── requirements.txt
-│   └── .env.example
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── style.css
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── .gitignore
-└── README.md
+|
+|-- backend/
+|   |-- main.py
+|   |-- requirements.txt
+|   |-- .env.example
+|
+|-- frontend/
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- main.jsx
+|   |   |-- style.css
+|   |   |-- supabase.js
+|   |
+|   |-- package.json
+|   |-- index.html
+|
+|-- .gitignore
+|-- README.md
 ```
 
-## Getting Started
+## Local Setup
 
 ### Prerequisites
 
-Install the following before running the project:
-
-- Python 3.10 or later
-- Node.js 20 or later
+- Python 3.10+
+- Node.js 20+
 - npm
-- Google Gemini API key
-- Chrome or Microsoft Edge recommended for voice features
+- Google Gemini API Key
+- Supabase Project
 
-### 1. Clone the Repository
+### 1. Clone Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/ai-voice-assistant.git
+git clone https://github.com/ATULPANGARIYA/ai-voice-assistant.git
 cd ai-voice-assistant
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username.
-
 ### 2. Backend Setup
 
-Open a terminal in the project root:
-
 ```powershell
-cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+cd backend
 pip install -r requirements.txt
-Copy-Item .env.example .env
 ```
 
-Open `backend/.env` and add your Gemini API key and model configuration.
-
-Example:
+Create `backend/.env` and configure:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_supabase_publishable_key
+FRONTEND_ORIGINS=http://localhost:5173
 ```
 
-Keep your API key private. Never upload your `.env` file to GitHub.
+Start backend:
 
-Start the backend:
-
-```powershell
+```bash
 uvicorn main:app --reload --port 8000
 ```
 
-Backend API:
-
-```text
-http://127.0.0.1:8000
-```
-
-Health check:
+Backend health check:
 
 ```text
 http://127.0.0.1:8000/health
@@ -131,51 +142,52 @@ http://127.0.0.1:8000/health
 
 ### 3. Frontend Setup
 
-Open a second terminal at the project root:
+Open another terminal:
 
-```powershell
+```bash
 cd frontend
 npm install
+```
+
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+Start frontend:
+
+```bash
 npm run dev
 ```
 
-Open the URL provided by Vite, usually:
+Open:
 
 ```text
 http://localhost:5173
 ```
 
-Make sure the backend is running while using the application.
+## Database
 
-## Voice Support
+VoxAI uses Supabase PostgreSQL with two main tables:
 
-VoxAI uses the browser's built-in Web Speech API.
+- `conversations` – stores user conversations.
+- `messages` – stores individual chat messages.
 
-- Voice input requires microphone permission.
-- Speech recognition works best in supported browsers such as Chrome and Edge.
-- Available AI voices depend on the voices installed in the browser and operating system.
-- If voice recognition is unavailable, users can still interact through text chat.
+Row Level Security policies ensure users can access only their own conversations and messages.
 
-## Conversation History
+## Security
 
-Chat messages are saved in browser localStorage, allowing users to restore their conversation after refreshing the page.
+- Gemini API key is stored in backend environment variables.
+- Backend chat endpoint requires authentication.
+- Supabase authentication manages user sessions.
+- PostgreSQL Row Level Security protects user data.
+- Environment files containing secrets are excluded from Git.
 
-Clearing the chat removes the saved conversation from that browser.
-
-## Security Notes
-
-- Keep Gemini API keys in backend environment variables.
-- Never expose API keys in frontend code.
-- Never commit `.env` files or other secrets.
-- Add authentication, rate limiting, and production security controls before public deployment.
-
-## Future Improvements
-
-- User authentication and personalized conversations.
-- Cloud-based conversation history.
-- More language and voice options.
-- Additional AI-powered assistant capabilities.
+**Never commit API keys, passwords, or private environment variables.**
 
 ## Author
 
-Developed as an AI/ML portfolio project to explore AI integration, full-stack development, and browser-based voice technologies.
+Developed as a full-stack AI/ML portfolio project to explore Generative AI, voice interaction, authentication, database management and cloud deployment.
